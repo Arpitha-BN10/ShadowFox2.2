@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        h1 { text-align: center; }
+        input, button { padding: 8px; margin: 5px 0; width: 100%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table, th, td { border: 1px solid #ddd; }
+        th, td { padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+    <h1>Inventory Management System</h1>
+
+    <div>
+        <label>ID:</label>
+        <input type="text" id="id" placeholder="Enter Item ID">
+        <label>Name:</label>
+        <input type="text" id="name" placeholder="Enter Item Name">
+        <label>Quantity:</label>
+        <input type="number" id="quantity" placeholder="Enter Quantity">
+        <label>Price:</label>
+        <input type="number" id="price" placeholder="Enter Price">
+        <button onclick="addItem()">Add Item</button>
+        <button onclick="updateItem()">Update Item</button>
+        <button onclick="deleteItem()">Delete Item</button>
+    </div>
+
+    <h3>Inventory</h3>
+    <table id="inventoryTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Items will appear here -->
+        </tbody>
+    </table>
+
+    <script>
+        let inventory = [];
+
+        function addItem() {
+            const id = document.getElementById('id').value;
+            const name = document.getElementById('name').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const price = parseFloat(document.getElementById('price').value);
+
+            if (!id || !name || isNaN(quantity) || isNaN(price)) {
+                alert("Please enter valid item details.");
+                return;
+            }
+
+            const exists = inventory.find(item => item.id === id);
+            if (exists) {
+                alert("Item ID already exists. Use Update instead.");
+                return;
+            }
+
+            inventory.push({id, name, quantity, price});
+            refreshTable();
+            clearFields();
+        }
+
+        function updateItem() {
+            const id = document.getElementById('id').value;
+            const name = document.getElementById('name').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const price = parseFloat(document.getElementById('price').value);
+
+            const item = inventory.find(item => item.id === id);
+            if (!item) {
+                alert("Item not found.");
+                return;
+            }
+
+            if (name) item.name = name;
+            if (!isNaN(quantity)) item.quantity = quantity;
+            if (!isNaN(price)) item.price = price;
+
+            refreshTable();
+            clearFields();
+        }
+
+        function deleteItem() {
+            const id = document.getElementById('id').value;
+            const index = inventory.findIndex(item => item.id === id);
+            if (index === -1) {
+                alert("Item not found.");
+                return;
+            }
+            inventory.splice(index, 1);
+            refreshTable();
+            clearFields();
+        }
+
+        function refreshTable() {
+            const tbody = document.querySelector('#inventoryTable tbody');
+            tbody.innerHTML = '';
+            inventory.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.price}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function clearFields() {
+            document.getElementById('id').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('price').value = '';
+        }
+    </script>
+
+</body>
+</html>
